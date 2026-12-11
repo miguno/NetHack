@@ -1,4 +1,4 @@
-/* NetHack 5.0	files.c	$NHDT-Date: 1781973049 2026/06/20 16:30:49 $  $NHDT-Branch: NetHack-5.0 $:$NHDT-Revision: 1.448 $ */
+/* $NHDT-Header: NetHack 5.0 files.c 2026/11/03_16:37:53 NetHack-5.0:1.459 $ */
 /* Copyright (c) Stichting Mathematisch Centrum, Amsterdam, 1985. */
 /*-Copyright (c) Derek S. Ray, 2015. */
 /* NetHack may be freely redistributed.  See license for details. */
@@ -1381,11 +1381,17 @@ plname_from_file(
         if ((sfstatus = validate(nhfp, filename,
                                 without_wait_synch_per_file,
                                 additional_utd_flags)) == SF_UPTODATE) {
+            int plnres = 0;
+
             /* room for "name+role+race+gend+algn X" where the space before
                X is actually NUL and X is playmode: one of '-', 'X', or 'D' */
             ln = (unsigned) PL_NSIZ_PLUS;
             result = memset((genericptr_t) alloc(ln), '\0', ln);
-            get_plname_from_file(nhfp, result, FALSE);
+            plnres = get_plname_from_file(nhfp, result, (size_t) ln, FALSE);
+            if (plnres < 0) {
+                if (result)
+                    free((genericptr_t) result), result = 0;
+            }
         }
         close_nhfile(nhfp);
     }
@@ -2543,7 +2549,7 @@ fopen_wizkit_file(void)
 staticfn void
 wizkit_addinv(struct obj *obj)
 {
-    if (!obj || obj == &hands_obj)
+    if (!obj || Is_pseudoobj(obj))
         return;
 
     /* subset of starting inventory pre-ID */
@@ -2575,7 +2581,7 @@ proc_wizkit_line(char *buf)
     otmp = readobjnam(buf, (struct obj *) 0);
 
     if (otmp) {
-        if (otmp != &hands_obj) {
+        if (!Is_pseudoobj(otmp)) {
             wish_history_add(buf);
             wizkit_addinv(otmp);
         }
@@ -3199,6 +3205,9 @@ reveal_paths(int code)
 #ifdef UNIX
     char *endp, *envp, cwdbuf[PATH_MAX];
 #endif
+    if (nomakedefs.git_sha) {
+        raw_printf("NetHack Git Secure Hash: %s", nomakedefs.git_sha);
+    }
 #ifdef PREFIXES_IN_USE
     int i, maxlen = 0;
 

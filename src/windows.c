@@ -1,4 +1,4 @@
-/* NetHack 5.0	windows.c	$NHDT-Date: 1781973074 2026/06/20 16:31:14 $  $NHDT-Branch: NetHack-5.0 $:$NHDT-Revision: 1.147 $ */
+/* $NHDT-Header: NetHack 5.0 windows.c 2026/09/30_14:47:34 NetHack-5.0:1.153 $ */
 /* Copyright (c) D. Cohrs, 1993. */
 /* NetHack may be freely redistributed.  See license for details. */
 
@@ -1400,8 +1400,13 @@ has_color(int color)
     return (iflags.use_color && windowprocs.name
             && (windowprocs.wincap & WC_COLOR) && windowprocs.has_color[color]
 #ifdef TTY_GRAPHICS
-#if defined(TERMLIB) && !defined(NO_TERMS)
+#if defined(TERMLIB)
+#if !defined(NO_TERMS) || defined(WIN32CON)
+#if defined(WIN32CON)
+             && !gn.no_terms
+#endif
              && (hilites[color] != 0)
+#endif
 #endif
 #endif
     );
@@ -1458,6 +1463,10 @@ decode_glyph(const char *str, int *glyph_ptr)
             } else
                 break;
         }
+        /* the glyph comes from player text and indexes glyphmap[]; reject
+           an out-of-range value so the caller renders literal text */
+        if (*glyph_ptr < 0 || *glyph_ptr >= MAX_GLYPH)
+            return 0;
         return retval;
     }
     return 0;

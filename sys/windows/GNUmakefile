@@ -1,4 +1,4 @@
-# NetHack 5.0	GNUmakefile
+# $NHDT-Header: NetHack 5.0 GNUmakefile 2026/10/05_18:14:01 NetHack-5.0:1.104 $
 # Copyright (c) 2022 by Feiyun Wang
 #-Copyright (c) 2022 by Michael Allison
 # NetHack may be freely redistributed.  See license for details.
@@ -221,6 +221,7 @@ SRC     =../src
 SSYS    =../sys/share
 SNDSYS  =../sound/windsound
 MSWSYS  =../sys/windows
+UNIXSYS =../sys/unix
 TTY     =../win/tty
 MSWIN   =../win/win32
 WCHAIN  =../win/chain
@@ -1011,7 +1012,7 @@ else  # GIT_AVAILABLE no
 CURLLUASRC=http://www.lua.org/ftp/lua-5.4.8.tar.gz
 CURLLUADST=lua-5.4.8.tar.gz
 
-CURLPDCSRC=https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.5.1.zip
+CURLPDCSRC=https://github.com/Bill-Gray/PDCursesMod/archive/refs/tags/v4.5.4.zip
 CURLPDCDST=$(PDCURSES).zip
 
 fetchpdcurses:
@@ -1454,6 +1455,9 @@ $(GAMEDIR)/NetHack.txt: $(DOC)/nethack.txt
 
 $(GAMEDIR)/record:
 	touch $@
+
+$(GAMEDIR)/sysconf.template: $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
+	cat $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
 
 $(GAMEDIR)/%: $(DAT)/%
 	cp $< $@
