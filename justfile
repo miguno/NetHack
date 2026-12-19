@@ -113,9 +113,9 @@ build-macos:
     #!/usr/bin/env bash
     set -euo pipefail
     echo "== Building NetHack (macOS) for the local user =="
-    (cd sys/unix && ./setup.sh hints/macOS.500) || exit 1
-    #make fetch-lua && make WANT_WIN_ALL=1 WANT_WIN_QT6=1 all || exit 1
-    make fetch-lua && make WANT_WIN_TTY=1 WANT_WIN_CURSES=1 all || exit 1
+    (cd sys/unix && ./setup.sh hints/macOS.501) || exit 1
+    #make WANT_WIN_ALL=1 WANT_WIN_QT6=1 all || exit 1
+    make WANT_WIN_TTY=1 WANT_WIN_CURSES=1 all || exit 1
     echo "== Build of NetHack (macOS) completed =="
 
 # alias for 'install-linux'
